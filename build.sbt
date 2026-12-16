@@ -37,10 +37,23 @@ lazy val qr4s = projectMatrix
   )
   .jsPlatform(scalaVersions = Seq(scala3))
 
+// The Laminar component, for Scala.js alone, kept apart so that the core has
+// no dependencies.
+lazy val qr4sLaminar = project
+  .in(file("laminar"))
+  .enablePlugins(ScalaJSPlugin)
+  .dependsOn(qr4s.js(scala3))
+  .settings(
+    name := "qr4s-laminar",
+    Dependencies.laminar,
+    Dependencies.munit,
+  )
+
 lazy val qr4sRoot = project
   .in(file("."))
   .enablePlugins(ScalaUnidocPlugin)
   .aggregate(qr4s.projectRefs *)
+  .aggregate(qr4sLaminar)
   .settings(
     publish / skip := true,
 
@@ -50,7 +63,8 @@ lazy val qr4sRoot = project
     Compile / unmanagedResourceDirectories := Nil,
     Test / unmanagedResourceDirectories    := Nil,
 
-    // The JS side would only document the same sources again.
-    ScalaUnidoc / unidoc / unidocProjectFilter := inProjects(qr4s.jvm(scala3)),
+    // The core's JS side would only document the same sources again.
+    ScalaUnidoc / unidoc / unidocProjectFilter :=
+      inProjects(qr4s.jvm(scala3), qr4sLaminar),
     ScalaUnidoc / unidoc / scalacOptions ++= Seq("-project", "qr4s"),
   )
