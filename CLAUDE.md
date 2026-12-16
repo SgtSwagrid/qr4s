@@ -14,7 +14,8 @@ Keep it concise and actionable.
 This is qr4s, a Scala 3 encoder of QR codes (ISO/IEC 18004) with no dependencies, cross-compiled for the JVM and
 Scala.js so that codes can be made in the browser. It is still a prototype.
 
-It is one module in `com.alecdorrington.qr4s`. `QrCode.of(text, correction)` is the public interface: byte mode
+The core is one module in `com.alecdorrington.qr4s` (`src`), and `qr4s-laminar` (`laminar/src`) a second, for Scala.js
+alone, holding the Laminar component. In the core, `QrCode.of(text, correction)` is the public interface: byte mode
 (UTF-8), every version (1-40) and level, the smallest version that fits, the strongest `Correction` that fits a code
 of that size, and whichever of the eight masks the standard's penalty (`Masking.penalty`) scores lowest. A `QrCode`
 is its `modules`, drawn by `svgPath` (SVG path data, a rectangle per run of dark modules along a row) or
@@ -23,7 +24,16 @@ rest is private: `Correction` holds the standard's block tables, `ReedSolomon` t
 `Layout` where the finder, timing and alignment patterns, the format and version information and the data go, and
 `Masking` the masks.
 
-- It must stay dependency-free and portable: nothing JVM-only in `src/main`, which Scala.js compiles too (the
+`QrImage` (`com.alecdorrington.qr4s.laminar`) is all of `qr4s-laminar`: a `QrCode` as an `<svg>` built from Laminar's
+own tags (never parsed from `svg`'s markup) with `role="img"`, the host's label and the hook class `QrImage.className`.
+`apply` draws a code, `of` a text's, and `live`/`liveOf` whichever a `Source` last gave, by `viewBox` and `d` alone: the
+light `rect` is `100%` of the box, so is the same for every code, and no code is an empty path in the box of a quiet zone.
+
+- `QrImage` has no size and adds no stylesheet: the host sizes and colours it by its class. Dark is `currentColor`
+  unless given, light opaque (white unless given), and it has no wording of its own, the label being the host's.
+- `QrImageSuite` runs in Node, which has no DOM, against `FakeDom`: a stand-in for only the calls Laminar makes to
+  build and mount an element. A Laminar upgrade that makes another call fails there by naming it; add it to `FakeDom`.
+- The core must stay dependency-free and portable: nothing JVM-only in `src/main`, which Scala.js compiles too (the
   `java.nio.charset` it uses is implemented there).
 - `ZxingSuite` (`src/test/scalajvm`, as ZXing is a JVM test dependency) holds every version, level and mask to
   ZXing's own encoder, module for module, and scans codes back with ZXing's reader. Keep it passing: it is what says
@@ -50,7 +60,12 @@ it only through a release (below).
 ### Build
 
 - `qr4s` is a project matrix, one row per platform: `qr4s` on the JVM and `qr4sJS` in JS, published as `qr4s_3` and
-  `qr4s_sjs1_3`. `qr4sRoot` aggregates them and builds the Scaladoc (of the JVM side only), and is not published.
+  `qr4s_sjs1_3`. `qr4sLaminar` is an ordinary Scala.js project in `laminar`, depending on `qr4sJS` and Laminar alone,
+  published as `qr4s-laminar_sjs1_3`. `qr4sRoot` aggregates them all and builds the Scaladoc (of the core's JVM side
+  and of `qr4sLaminar`), and is not published.
+- Laminar is at a milestone of 18 (`18.0.0-M5`), as the projects using `qr4s-laminar` are: its `role`, `cls` and
+  `aria` keys apply to SVG elements only from 18.
+- `scalafmtSbt` also reformats the synced `project/Werror.scala`: leave that change out of a commit.
 - The matrix pins its `sourceDirectory` to this build's own `src`, as sbt 2 otherwise resolves a matrix's sources
   against the working directory, which is not this build's when another includes it.
 - `qr4sRoot` shares the matrix's directory, so clears its source and resource directories alike: IntelliJ would
@@ -66,8 +81,9 @@ it only through a release (below).
    by early semver (`versionScheme`): while it is `0.x`, the minor version goes up for any change that can break a
    user's build or behaviour, and the patch version for anything else.
 2. Publish a GitHub release of `main` tagged `v<version>`, with notes written for a user, as the earlier releases' are
-   (the installation line, then what is Changed, Added and Fixed). `publish.yml` then publishes `qr4s_3` and
-   `qr4s_sjs1_3` to Maven Central through `sbt-ci-release`, which takes the version from the tag, and `docs.yml`
+   (the installation line, then what is Changed, Added and Fixed). `publish.yml` then publishes `qr4s_3`,
+   `qr4s_sjs1_3` and `qr4s-laminar_sjs1_3` to Maven Central through `sbt-ci-release`, which takes the version of them
+   all from the tag, and `docs.yml`
    publishes the Scaladoc at [alecdorrington.com/qr4s](https://alecdorrington.com/qr4s/).
 3. Once Maven Central serves the new version, bump it in each project using qr4s, by pull request there. Their
    Scala Steward would otherwise propose it on its next weekly run. A version that breaks callers needs their code
