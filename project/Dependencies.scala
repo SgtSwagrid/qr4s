@@ -5,8 +5,8 @@ object Dependencies:
 
   object V:
 
-    val munit = "1.3.6"
-    val zxing = "3.5.4"
+    val munit = "1.3.7"
+    val zxing = "3.6.0"
 
   lazy val munit = libraryDependencies ++=
     Seq("org.scalameta" %% "munit" % V.munit % Test)
