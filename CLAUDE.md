@@ -19,20 +19,21 @@ alone, holding the Laminar component. In the core, `QrCode.of(text, correction)`
 (UTF-8), every version (1-40) and level, the smallest version that fits, the strongest `Correction` that fits a code
 of that size, and whichever of the eight masks the standard's penalty (`Masking.penalty`) scores lowest. A `QrCode`
 is its `modules`, drawn by `svgPath` (SVG path data, a rectangle per run of dark modules along a row) or
-`svg(dark, light)` (black on white unless given other SVG colours, each escaped into its attribute by `quoted`). The
+`svg(dark, light)` (black on white unless given other SVG colours, each escaped into its attribute by `quoted`), in
+the box `viewBox` gives, quiet zone included. The
 rest is private: `Correction` holds the standard's block tables, `ReedSolomon` the error correction over GF(2⁸),
 `Layout` where the finder, timing and alignment patterns, the format and version information and the data go, and
 `Masking` the masks.
 
 `QrImage` (`com.alecdorrington.qr4s.laminar`) is all of `qr4s-laminar`: a `QrCode` as an `<svg>` built from Laminar's
 own tags (never parsed from `svg`'s markup) with `role="img"`, the host's label and the hook class `QrImage.className`.
-`apply` draws a code, `of` a text's, and `live`/`liveOf` whichever a `Source` last gave, by `viewBox` and `d` alone: the
-light `rect` is `100%` of the box, so is the same for every code, and no code is an empty path in the box of a quiet zone.
+`apply` draws a code and is its only entry point: a text's code is `QrCode.of(text).map(QrImage(_, label))`, and one that
+changes is a host's `child.maybe <--` of that. Its box is the core's `QrCode.viewBox`, which `svg` shares.
 
 - `QrImage` has no size and adds no stylesheet: the host sizes and colours it by its class. Dark is `currentColor`
   unless given, light opaque (white unless given), and it has no wording of its own, the label being the host's.
 - `QrImageSuite` runs in Node, which has no DOM, against `FakeDom`: a stand-in for only the calls Laminar makes to
-  build and mount an element. A Laminar upgrade that makes another call fails there by naming it; add it to `FakeDom`.
+  build an element. A Laminar upgrade that makes another call fails there by naming it; add it to `FakeDom`.
 - The core must stay dependency-free and portable: nothing JVM-only in `src/main`, which Scala.js compiles too (the
   `java.nio.charset` it uses is implemented there).
 - `ZxingSuite` (`src/test/scalajvm`, as ZXing is a JVM test dependency) holds every version, level and mask to

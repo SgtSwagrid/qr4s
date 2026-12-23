@@ -4,16 +4,12 @@ import scala.scalajs.js
 
 /**
   * A stand-in for the browser's document, as the tests run in Node, which has
-  * none: only the few calls Laminar makes to build and mount an element.
+  * none: only the few calls Laminar makes to build an element.
   */
 object FakeDom:
 
-  /** A node that remembers its attributes, children and parent. */
+  /** A node that remembers its attributes and children. */
   class Node(val nodeName: String) extends js.Object:
-
-    var parentNode: Node | Null = null
-
-    var textContent: String = ""
 
     val attributes: js.Dictionary[String] = js.Dictionary.empty
 
@@ -28,20 +24,15 @@ object FakeDom:
     def removeAttribute(name: String): Unit = attributes -= name
 
     def appendChild(child: Node): Node =
-      child.parentNode = this
       childNodes.push(child)
       child
 
-  /** A document whose body is attached to it, so can be mounted into. */
-  class Document extends Node("#document"):
-
-    val body: Node = appendChild(Node("body"))
+  /** A document that makes nodes. */
+  class Document extends js.Object:
 
     def createElement(name: String): Node = Node(name)
 
     def createElementNS(namespace: String, name: String): Node = Node(name)
-
-    def createComment(text: String): Node = Node("#comment")
 
   /** Makes a new, empty document the global one. */
   def install(): Document =

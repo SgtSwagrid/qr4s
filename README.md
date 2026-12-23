@@ -98,20 +98,14 @@ val code: QrCode = ???
 div(QrImage(code, label = "QR code for example.com"))
 ```
 
-Or go straight from text, which gives `None` if it is too long for any code:
-
-```scala
-div(QrImage.of("https://example.com", label = "QR code for example.com"))
-```
-
-`QrImage.liveOf` redraws the image whenever the text changes (and `QrImage.live` does the same for a `Source[Option[QrCode]]`):
+Or go straight from text, drawing nothing if it is too long for any code, and again whenever it changes:
 
 ```scala
 val link = Var("https://example.com")
 
 div(
   input(controlled(value <-- link, onInput.mapToValue --> link)),
-  QrImage.liveOf(link, label = "QR code for the link above"),
+  child.maybe <-- link.signal.map(QrCode.of(_).map(QrImage(_, label = "QR code for the link above"))),
 )
 ```
 
