@@ -45,6 +45,15 @@ final case class QrCode(modules: Vector[Vector[Boolean]]):
     .mkString
 
   /**
+    * The SVG `viewBox` holding the code and the [[QrCode.quietZone]] around it,
+    * with the code's top left corner at the origin, as [[svgPath]] has it.
+    */
+  def viewBox: String =
+    val margin = QrCode.quietZone
+    val span   = size + 2 * margin
+    s"-$margin -$margin $span $span"
+
+  /**
     * Draws the code as a standalone SVG image, quiet zone included, scaling to
     * fit any box. Keep the dark colour much darker than the light, as not every
     * scanner reads an inverted or low-contrast code.
@@ -67,12 +76,10 @@ final case class QrCode(modules: Vector[Vector[Boolean]]):
     )
     : String =
     val margin = QrCode.quietZone
-    val span   = size + 2 * margin
-    val box    = s"-$margin -$margin $span $span"
     val ink    = QrCode.quoted(dark)
     val paper  = QrCode.quoted(light)
-    s"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="$box" shape-rendering="crispEdges">""" +
-      s"""<rect x="-$margin" y="-$margin" width="$span" height="$span" fill="$paper"/>""" +
+    s"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="$viewBox" shape-rendering="crispEdges">""" +
+      s"""<rect x="-$margin" y="-$margin" width="100%" height="100%" fill="$paper"/>""" +
       s"""<path d="$svgPath" fill="$ink"/></svg>"""
 
 /** An encoder of text as [[QrCode]]s, in byte mode, by ISO/IEC 18004. */

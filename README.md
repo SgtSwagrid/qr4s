@@ -19,6 +19,7 @@ An encoder of QR codes for [Scala 3](https://www.scala-lang.org/), as per [ISO/I
 ### Features
 - Encodes any UTF-8 string as a QR code.
 - Supports export to SVG.
+- Comes with a ready-made [Laminar](https://laminar.dev/) component, as a separate module.
 - Works both on the [JVM](https://en.wikipedia.org/wiki/Java_virtual_machine), and in the browser with [Scala.js](https://www.scala-js.org/).
 - Supports every [version](https://en.wikipedia.org/wiki/QR_code#Information_capacity) (1 to 40) and [error correction](https://en.wikipedia.org/wiki/QR_code#Error_correction) level.
 - Automatically picks the best [mask](https://en.wikipedia.org/wiki/QR_code#Format_information_and_masking) for each input.
@@ -33,6 +34,13 @@ Add the library to your `build.sbt` file, with the desired version number (e.g. 
 
 ```scala
 libraryDependencies += "com.alecdorrington" %% "qr4s" % "{version}"
+```
+
+For the [Laminar](https://laminar.dev/) component, add this to your [Scala.js](https://www.scala-js.org/) project too.
+It has the same version number, and is the only part of _qr4s_ with dependencies of its own (namely, Laminar):
+
+```scala
+libraryDependencies += "com.alecdorrington" %% "qr4s-laminar" % "{version}"
 ```
 
 ## 🚀 Usage
@@ -76,6 +84,45 @@ yield (x, y)
 
 > [!NOTE]
 > Make sure to maintain sufficient contrast between the light and dark colours, or else some QR scanners may struggle.
+
+### Drawing a QR code with Laminar
+
+[`QrImage`](laminar/src/main/scala/com/alecdorrington/qr4s/laminar/QrImage.scala), from the `qr4s-laminar` module,
+draws a code as an inline SVG element. Give it a label for screen readers to announce the image by.
+
+```scala
+import com.alecdorrington.qr4s.laminar.QrImage
+import com.raquo.laminar.api.L.*
+
+val code: QrCode = ???
+div(QrImage(code, label = "QR code for example.com"))
+```
+
+Or go straight from text, drawing nothing if it is too long for any code, and again whenever it changes:
+
+```scala
+val link = Var("https://example.com")
+
+div(
+  input(controlled(value <-- link, onInput.mapToValue --> link)),
+  child.maybe <-- link.signal.map(QrCode.of(_).map(QrImage(_, label = "QR code for the link above"))),
+)
+```
+
+The image has no size of its own, and no stylesheet comes with it. Instead, it scales to fit its box, and takes its
+dark colour from the text around it (unless you pass `dark`), always over an opaque background (white, unless you pass `light`).
+Size and colour it from your own stylesheet, by its class:
+
+```css
+.qr4s-image {
+  display: block;
+  width: 12rem;
+  color: #1C2333;
+}
+```
+
+> [!NOTE]
+> As `color` is inherited, a page with light text (such as in a dark theme) must give the image a dark `color` of its own.
 
 ### Error correction
 

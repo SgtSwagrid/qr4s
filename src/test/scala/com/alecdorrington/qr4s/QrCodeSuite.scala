@@ -81,8 +81,9 @@ class QrCodeSuite extends FunSuite:
     val code  = QrCode.of(link).get
     val image = code.svg()
     val span  = code.size + 2 * QrCode.quietZone
-    assert(image.contains(s"""viewBox="-4 -4 $span $span""""))
-    assert(image.contains(s"""width="$span" height="$span" fill="#FFFFFF""""))
+    assertEquals(code.viewBox, s"-4 -4 $span $span")
+    assert(image.contains(s"""viewBox="${ code.viewBox }""""))
+    assert(image.contains("""width="100%" height="100%" fill="#FFFFFF""""))
     assert(image.contains(s"""<path d="${ code.svgPath }" fill="#000000"/>"""))
     val coloured = code.svg(dark = "navy", light = "none")
     assert(coloured.contains("""fill="none"/>"""))
