@@ -64,8 +64,8 @@ it only through a release (below).
   `qr4s_sjs1_3`. `qr4sLaminar` is an ordinary Scala.js project in `laminar`, depending on `qr4sJS` and Laminar alone,
   published as `qr4s-laminar_sjs1_3`. `qr4sRoot` aggregates them all and builds the Scaladoc (of the core's JVM side
   and of `qr4sLaminar`), and is not published.
-- Laminar is at a milestone of 18, as the projects using `qr4s-laminar` are: its `role`, `cls` and
-  `aria` keys apply to SVG elements only from 18.
+- Laminar is at a milestone of 18, as the projects using `qr4s-laminar` are: its `role` and `cls`
+  keys apply to SVG elements only from 18.
 - `scalafmtSbt` also reformats the synced `project/Werror.scala`: leave that change out of a commit.
 - The matrix pins its `sourceDirectory` to this build's own `src`, as sbt 2 otherwise resolves a matrix's sources
   against the working directory, which is not this build's when another includes it.
