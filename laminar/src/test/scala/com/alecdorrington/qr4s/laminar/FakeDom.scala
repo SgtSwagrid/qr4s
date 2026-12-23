@@ -21,8 +21,6 @@ object FakeDom:
     def setAttribute(name: String, value: String): Unit =
       attributes(name) = value
 
-    def removeAttribute(name: String): Unit = attributes -= name
-
     def appendChild(child: Node): Node =
       childNodes.push(child)
       child
@@ -35,7 +33,4 @@ object FakeDom:
     def createElementNS(namespace: String, name: String): Node = Node(name)
 
   /** Makes a new, empty document the global one. */
-  def install(): Document =
-    val document = Document()
-    js.Dynamic.global.globalThis.document = document
-    document
+  def install(): Unit = js.Dynamic.global.globalThis.document = Document()

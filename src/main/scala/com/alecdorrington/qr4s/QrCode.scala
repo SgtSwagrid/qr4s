@@ -76,11 +76,10 @@ final case class QrCode(modules: Vector[Vector[Boolean]]):
     )
     : String =
     val margin = QrCode.quietZone
-    val span   = size + 2 * margin
     val ink    = QrCode.quoted(dark)
     val paper  = QrCode.quoted(light)
     s"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="$viewBox" shape-rendering="crispEdges">""" +
-      s"""<rect x="-$margin" y="-$margin" width="$span" height="$span" fill="$paper"/>""" +
+      s"""<rect x="-$margin" y="-$margin" width="100%" height="100%" fill="$paper"/>""" +
       s"""<path d="$svgPath" fill="$ink"/></svg>"""
 
 /** An encoder of text as [[QrCode]]s, in byte mode, by ISO/IEC 18004. */
