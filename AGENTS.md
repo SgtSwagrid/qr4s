@@ -55,8 +55,8 @@ is synced into it from [Scala Library Config](https://github.com/SgtSwagrid/scal
 `build.sbt`, `project/Dependencies.scala`, `project/plugins-scalajs.sbt`, `README.md`, this file and the
 sources belong to the library.
 
-Other projects use qr4s as a dependency from Maven Central, never from source, so a change one of them needs reaches
-it only through a release (below).
+Other projects build qr4s from source, at the commit of `main` their own build names, so a change one of them needs
+reaches it once it is on `main` here and their commit is moved there. A release is only needed to publish it.
 
 ### Build
 
@@ -66,7 +66,6 @@ it only through a release (below).
   and of `qr4sLaminar`), and is not published.
 - Laminar is at a milestone of 18, as the projects using `qr4s-laminar` are: its `role` and `cls`
   keys apply to SVG elements only from 18.
-- `scalafmtSbt` also reformats the synced `project/Werror.scala`: leave that change out of a commit.
 - The matrix pins its `sourceDirectory` to this build's own `src`, as sbt 2 otherwise resolves a matrix's sources
   against the working directory, which is not this build's when another includes it.
 - `qr4sRoot` shares the matrix's directory, so clears its source and resource directories alike: IntelliJ would
@@ -86,9 +85,9 @@ it only through a release (below).
    `qr4s_sjs1_3` and `qr4s-laminar_sjs1_3` to Maven Central through `sbt-ci-release`, which takes the version of them
    all from the tag, and `docs.yml`
    publishes the Scaladoc at [alecdorrington.com/qr4s](https://alecdorrington.com/qr4s/).
-3. Once Maven Central serves the new version, bump it in each project using qr4s, by pull request there. Their
-   Scala Steward would otherwise propose it on its next weekly run. A version that breaks callers needs their code
-   changed too.
+3. Projects using qr4s build it from source, so each takes the change by moving the commit of this repository its
+   build names to a commit of `main`, by pull request there. Scala Steward does not move commits. A change that breaks
+   callers needs their code changed too.
 
 ## Instructions
 
